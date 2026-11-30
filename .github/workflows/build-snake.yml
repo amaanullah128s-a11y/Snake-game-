@@ -1,0 +1,73 @@
+name: Build Snake for Nokia Asha 302
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-j2me:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Get Java ME compiler
+        run: |
+          git clone --depth 1 https://github.com/mrlima4095/j2me-sdk.git "$RUNNER_TEMP/j2me-sdk"
+          test -s "$RUNNER_TEMP/j2me-sdk/sdkwork/sdkcli.jar"
+
+      - name: Compile, preverify and package
+        run: |
+          java -jar "$RUNNER_TEMP/j2me-sdk/sdkwork/sdkcli.jar" "$GITHUB_WORKSPACE" Snake.jar Snake.jad UTF-8 true
+          test -s dist/Snake.jar
+
+          cat > "$RUNNER_TEMP/snake-manifest.mf" <<'EOF'
+          MIDlet-1: Snake, , SnakeGame
+          MIDlet-Name: Snake
+          MIDlet-Vendor: Pocket Arcade
+          MIDlet-Version: 1.0
+          MicroEdition-Configuration: CLDC-1.1
+          MicroEdition-Profile: MIDP-2.0
+          EOF
+          jar umf "$RUNNER_TEMP/snake-manifest.mf" dist/Snake.jar
+
+          JAR_SIZE=$(stat -c%s dist/Snake.jar)
+          cat > dist/Snake.jad <<EOF
+          MIDlet-1: Snake, , SnakeGame
+          MIDlet-Name: Snake
+          MIDlet-Vendor: Pocket Arcade
+          MIDlet-Version: 1.0
+          MicroEdition-Configuration: CLDC-1.1
+          MicroEdition-Profile: MIDP-2.0
+          MIDlet-Jar-URL: Snake.jar
+          MIDlet-Jar-Size: $JAR_SIZE
+          EOF
+
+          jar tf dist/Snake.jar | grep -Fxq 'SnakeGame.class'
+          unzip -p dist/Snake.jar META-INF/MANIFEST.MF | grep -Fq 'MIDlet-1: Snake, , SnakeGame'
+          unzip -p dist/Snake.jar META-INF/MANIFEST.MF | grep -Fq 'MicroEdition-Configuration: CLDC-1.1'
+          grep -Fq 'MIDlet-1: Snake, , SnakeGame' dist/Snake.jad
+          grep -Fq "MIDlet-Jar-Size: $JAR_SIZE" dist/Snake.jad
+          echo "Build output:"
+          ls -lh dist/
+          cat dist/Snake.jad
+
+      - name: Upload install files
+        uses: actions/upload-artifact@v4
+        with:
+          name: Snake-Nokia-J2ME
+          path: |
+            dist/Snake.jar
+            dist/Snake.jad
+          if-no-files-found: error
+          retention-days: 30
