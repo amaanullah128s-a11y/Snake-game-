@@ -158,13 +158,12 @@ public class SnakeGame extends MIDlet {
             g.setColor(255, 224, 166); g.fillArc(w - 62, 12, 42, 42, 0, 360);
 
             g.setColor(190, 132, 151);
-            int[] hx = {0, w/5, w/3, w/2, w*3/4, w, w};
-            int[] hy = {h/2, h/3, h/2, h/3+8, h/2-4, h/3+10, h/2};
-            g.fillPolygon(hx, hy, hx.length);
+            g.fillTriangle(0, h/2, w/5, h/3, w/3, h/2);
+            g.fillTriangle(w/5, h/3, w/2, h/3+8, w/2, h/2);
+            g.fillTriangle(w/2, h/3+8, w*3/4, h/2-4, w, h/2);
             g.setColor(115, 126, 139);
-            int[] bx = {0, w/4, w/2, w*3/4, w, w};
-            int[] by = {h*2/3, h/2, h*2/3, h/2+4, h*2/3, h*3/4};
-            g.fillPolygon(bx, by, bx.length);
+            g.fillTriangle(0, h*2/3, w/4, h/2, w/2, h*2/3);
+            g.fillTriangle(w/4, h/2, w*3/4, h/2+4, w, h*2/3);
 
             g.setColor(67, 111, 128); g.fillRect(0, h*3/4, w, h/4);
             g.setColor(91, 139, 143);
