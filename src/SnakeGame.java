@@ -148,14 +148,6 @@ public class SnakeGame extends MIDlet {
             repaint();
         }
 
-        protected void paint(Graphics g) {
-            int w = getWidth(), h = getHeight();
-            drawWorld(g, w, h);
-            drawHud(g, w);
-            if (!started) drawPanel(g, "SNAKE", "Press centre to start", "D-pad or 2 4 6 8");
-            else if (over) drawPanel(g, "GAME OVER", "Score: " + score, "Centre = play again");
-            else if (paused) drawPanel(g, "PAUSED", "Take a little break", "Centre = resume");
-        }
 
         private void drawWorld(Graphics g, int w, int h) {
             // Original pixel-art-style golden-hour coastal garden.
