@@ -1,22 +1,23 @@
-# Snake — After the Storm
+# MiniCity Drive
 
-A wraparound Snake game for Java ME feature phones, targeting CLDC 1.1 / MIDP 2.0 and the Nokia Asha 302's 320×240 display.
+A compact, mobile-first 3D driving prototype. The goal is to make a deliberately small playable district feel atmospheric and detailed while keeping the rendering budget under control.
+
+## Current prototype
+- Three.js WebGL scene with a bounded procedural city block
+- Sunset palette, atmospheric fog, ACES tone mapping and directional shadows
+- Procedural buildings, windows, sidewalks, trees and street lamps
+- Simple third-person car, wheel animation and smooth acceleration/steering
+- Touch controls plus keyboard controls
+- Adaptive pixel ratio capped for mobile performance
+
+## Run
+Open `index.html` through a local web server or publish the `minicity-drive` branch with GitHub Pages. Three.js loads from jsDelivr, so the first launch needs internet access.
+
+For Android testing, open the published page in Chrome and use landscape orientation. This is currently a browser prototype, not a native APK or a finished console-grade game.
+
+## Performance notes
+The prototype intentionally uses procedural geometry and restrained shadow resolution. On slower phones, disable battery saver, close background apps, and test at a moderate screen brightness. Visual quality and frame rate need real-device profiling before increasing detail further.
 
 ## Controls
-- Navigation ring: Up, Down, Left, Right
-- Centre / Select: Start, pause or resume; restart after game over
-- Number keys 2, 4, 6, 8: alternate direction controls
-- 0: alternate pause control
-
-## Gameplay
-- The snake wraps through all four screen edges.
-- Eat apples to grow and earn 10 points.
-- Speed increases as the score rises.
-- Best score is saved locally using RMS.
-
-## Build
-GitHub Actions builds `Snake.jar` and `Snake.jad` on each push to `main`. Download the `Snake-Nokia-J2ME` artifact from the Actions run.
-
-The background is drawn with Java ME graphics primitives, so no network connection or extra image download is needed. The scenery is an original golden-hour coastal garden inspired by the dreamy mood of Life is Strange; it does not use game assets.
-
-Device compatibility still needs a real install-and-play test on the Asha 302.
+- Touch: left/right, brake, GO
+- Keyboard: WASD or arrow keys; Space/down to brake
