@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101923">
+<title>MiniCity Drive</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;touch-action:none}canvas{display:block;width:100%;height:100%}#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 8px #0009}.top{position:absolute;top:env(safe-area-inset-top,12px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start}.brand{font-weight:800;letter-spacing:.14em;font-size:12px}.sub{font-size:10px;opacity:.7;letter-spacing:.12em;margin-top:3px}.speed{font-size:32px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}.speed small{font-size:10px;letter-spacing:.14em;display:block;opacity:.7}.hint{position:absolute;top:76px;left:14px;font-size:11px;opacity:.78}.controls{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:auto}.steer{display:flex;gap:12px}.pedals{display:flex;gap:10px;align-items:end}.control{border:1px solid #ffffff55;background:linear-gradient(145deg,#ffffff2b,#10192399);backdrop-filter:blur(12px);color:white;border-radius:18px;width:66px;height:66px;font-size:23px;font-weight:700;box-shadow:0 8px 24px #0005;touch-action:none;user-select:none}.control:active,.control.down{background:#f2b77b88;transform:scale(.96)}.control.go{height:82px;width:76px;background:linear-gradient(145deg,#d6a16c99,#8a563cbb)}.control.brake{height:62px;width:65px}.footer{position:absolute;bottom:calc(104px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);font-size:10px;opacity:.55;white-space:nowrap}.pill{pointer-events:auto;border:1px solid #ffffff44;background:#10192388;color:#fff;padding:8px 11px;border-radius:20px;font-size:10px;letter-spacing:.08em}.start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#0a111a55,#0a111acc);color:white;z-index:5;padding:24px}.panel{max-width:340px;width:100%;text-align:center;padding:28px 22px;border:1px solid #ffffff2c;border-radius:24px;background:#101923c9;backdrop-filter:blur(18px);box-shadow:0 24px 80px #0008}.panel h1{font-size:26px;letter-spacing:.12em;margin:0 0 7px}.panel p{font-size:13px;line-height:1.55;color:#c5cbd2}.launch{margin-top:12px;border:0;border-radius:14px;padding:15px 25px;background:linear-gradient(120deg,#e7b17c,#a86d4c);color:#15191d;font-weight:800;letter-spacing:.1em;width:100%}.note{font-size:10px!important;opacity:.65;margin-top:15px}@media(min-width:800px){.control{width:76px;height:76px}.controls{padding:0 5vw}.hint{top:90px}}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div class="top"><div><div class="brand">MINICITY <span style="color:#e9b77f">DRIVE</span></div><div class="sub">A SMALL WORLD · A BIG DRIVE</div></div><div class="speed"><span id="speed">000</span><small>KM/H</small></div></div>
+ <div class="hint" id="status">FREE DRIVE · GOLDEN HOUR</div>
+ <div class="footer">LEFT / RIGHT TO STEER · HOLD ACCELERATE TO DRIVE</div>
+ <div class="controls">
+  <div class="steer"><button class="control" data-key="left" aria-label="Steer left">‹</button><button class="control" data-key="right" aria-label="Steer right">›</button></div>
+  <div class="pedals"><button class="control brake" data-key="brake">BRAKE</button><button class="control go" data-key="gas">GO</button></div>
+ </div>
+</div>
+<div class="start" id="start"><div class="panel"><div style="font-size:11px;letter-spacing:.22em;color:#e7b17c;margin-bottom:12px">MOBILE DRIVING EXPERIMENT</div><h1>MINICITY DRIVE</h1><p>A compact sunset city built for a smooth mobile drive. Find the road, follow the lights, and enjoy the view.</p><button class="launch" id="launch">START ENGINE</button><p class="note">Best in landscape orientation · Requires an internet connection for the 3D engine.</p></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xc58e79);scene.fog=new THREE.FogExp2(0xc58e79,.009);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc9ddff,0x55413b,1.35));
+const sun=new THREE.DirectionalLight(0xffd0a0,3.0);sun.position.set(-65,90,-35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-85;sun.shadow.camera.right=85;sun.shadow.camera.top=85;sun.shadow.camera.bottom=-85;sun.shadow.bias=-.0003;scene.add(sun);
+const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+const asphalt=mat(0x34383d,.94),sidewalk=mat(0x9a8d80),concrete=mat(0xb5a99a),white=mat(0xe4ded1),yellow=mat(0xe5b66e),glass=new THREE.MeshStandardMaterial({color:0x334958,roughness:.22,metalness:.45}),darkGlass=new THREE.MeshStandardMaterial({color:0x182c3a,roughness:.18,metalness:.5});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),mat(0x66705e));ground.rotation.x=-Math.PI/2;ground.position.y=-.13;ground.receiveShadow=true;scene.add(ground);
+function box(w,h,d,material,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function road(x,z,w,d){box(w,.12,d,asphalt,x,-.02,z);for(let a=-d/2+5;a<d/2-2;a+=10)box(.18,.025,3.8,yellow,x,.052,z+a)}
+road(0,0,18,190);road(0,0,190,18);
+for(let s of [-1,1]){box(4,.18,190,sidewalk,s*11,-.02,0);box(190,.18,4,sidewalk,0,-.02,s*11)}
+// Smaller side streets create the impression of a connected district while the playable area stays bounded.
+for(let z of [-58,-29,29,58]){road(0,z,150,10)}
+for(let x of [-58,-29,29,58]){road(x,0,10,150)}
+// Procedural city blocks: varied silhouettes, restrained palettes, dark window bands.
+const facades=[0x9d7867,0xb3a18b,0x687d82,0xc0a17e,0x777b79,0x9b8d85,0x566b72].map(c=>mat(c));
+function building(x,z,w,d,h,index){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const base=facades[index%facades.length];box(w,h,d,base,0,h/2,0,g);box(w+.35,.35,d+.35,mat(0x393d40),0,h+.15,0,g);box(w+.2,.22,d+.2,mat(0x4a4845),0,.25,0,g);
+ const rows=Math.max(2,Math.floor(h/3.2)),cols=Math.max(2,Math.floor(w/2.5));for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){let wx=-w/2+1.2+c*(w-2.4)/Math.max(1,cols-1),wy=1.5+r*(h-2.5)/rows;box(.95,1.35,.045,(r+c+index)%5===0?yellow:glass,wx,wy,d/2+.03,g);box(.95,1.35,.045,glass,wx,wy,-d/2-.03,g);box(w/2+.03,1.35,.045,glass,wx*0+ w/2+.03,wy,-d/2+1.5+c*(d-3)/Math.max(1,cols-1),g)}
+ // rooftop equipment
+ box(w*.25,.8,d*.22,mat(0x555b5a),w*.18,h+.65,-d*.12,g);
+}
+let seed=24;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){if(Math.abs(x)<=1&&Math.abs(z)<=1)continue;const bx=x*29+(rand()-.5)*3,bz=z*29+(rand()-.5)*3;const w=12+rand()*8,d=12+rand()*8,h=10+rand()*35;building(bx,bz,w,d,h,Math.floor(rand()*facades.length))}
+function tree(x,z){const trunk=mat(0x584337),leaves=[mat(0x355c48),mat(0x456b50),mat(0x6c7951)][Math.floor(rand()*3)];const t=new THREE.Group();t.position.set(x,0,z);scene.add(t);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,3.3,7),trunk);stem.position.y=1.65;stem.castShadow=true;t.add(stem);for(let i=0;i<4;i++){const crown=new THREE.Mesh(new THREE.SphereGeometry(1.25+rand()*.35,8,7),leaves);crown.position.set((rand()-.5)*1.3,3.3+rand()*1.2,(rand()-.5)*1.3);crown.scale.y=1.15;crown.castShadow=true;t.add(crown)}}
+for(let i=-8;i<=8;i++){if(i%2===0){tree(i*9,13.7);tree(i*9,-13.7);tree(13.7,i*9);tree(-13.7,i*9)}}
+function lamp(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,6,7),mat(0x34383b,.5,.65));pole.position.y=3;g.add(pole);const arm=box(.12,.12,1.2,mat(0x34383b),.45,5.8,0,g);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),new THREE.MeshBasicMaterial({color:0xffd9a0}));bulb.position.set(.95,5.65,0);g.add(bulb)}
+for(let i=-8;i<=8;i+=2){lamp(i*9,9.8);lamp(i*9,-9.8)}
+// Car: detailed low-poly body with glass, lights, wheels and metallic trim.
+const car=new THREE.Group();scene.add(car);car.position.set(0,.12,48);
+const paint=new THREE.MeshStandardMaterial({color:0x9b4938,metalness:.72,roughness:.24});
+box(2.05,.62,4.25,paint,0,.62,0,car);box(1.72,.66,2.05,mat(0x263945,.22,.4),0,1.23,-.15,car);box(1.8,.12,1.15,paint,0,1.52,-.1,car);
+box(1.92,.12,.12,mat(0x25292c,.4,.6),0,.94,2.1,car);box(1.9,.1,.12,mat(0x25292c,.4,.6),0,.94,-2.1,car);
+const headMat=new THREE.MeshStandardMaterial({color:0xffe6bd,emissive:0xffd29a,emissiveIntensity:1.5});for(let x of [-.72,.72]){box(.42,.18,.08,headMat,x,.73,2.17,car);box(.42,.18,.08,mat(0x9d2520),x,.72,-2.17,car)}
+const wheelMat=mat(0x151719,.92),rim=mat(0x9ca4a6,.32,.8),wheels=[];for(let x of [-1.04,1.04])for(let z of [-1.38,1.38]){const wg=new THREE.Group();wg.position.set(x,.43,z);car.add(wg);const tire=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.24,16),wheelMat);tire.rotation.z=Math.PI/2;tire.castShadow=true;wg.add(tire);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.255,12),rim);hub.rotation.z=Math.PI/2;wg.add(hub);wheels.push(wg)}
+const controls={left:false,right:false,gas:false,brake:false};document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();controls[k]=true;b.classList.add('down')},up=e=>{e.preventDefault();controls[k]=false;b.classList.remove('down')};b.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,up))});
+addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))controls.left=true;if(['ArrowRight','d','D'].includes(e.key))controls.right=true;if(['ArrowUp','w','W'].includes(e.key))controls.gas=true;if(['ArrowDown','s','S',' '].includes(e.key))controls.brake=true});
+addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))controls.left=false;if(['ArrowRight','d','D'].includes(e.key))controls.right=false;if(['ArrowUp','w','W'].includes(e.key))controls.gas=false;if(['ArrowDown','s','S',' '].includes(e.key))controls.brake=false});
+let speed=0,steer=0,heading=0,started=false;const speedEl=document.getElementById('speed');
+document.getElementById('launch').onclick=()=>{started=true;document.getElementById('start').style.display='none';};
+const clock=new THREE.Clock();const v3=new THREE.Vector3();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(started){const target=controls.gas?25:0;speed=THREE.MathUtils.damp(speed,target,controls.gas?1.0:1.8,dt);if(controls.brake)speed=THREE.MathUtils.damp(speed,0,5,dt);const turn=(controls.right?1:0)-(controls.left?1:0);steer=THREE.MathUtils.damp(steer,turn,.12,dt);heading+=steer*speed*.00135;car.rotation.y=heading;car.position.x+=Math.sin(heading)*speed*dt*.72;car.position.z+=Math.cos(heading)*speed*dt*.72;
+ // Invisible soft boundary keeps the tiny city self-contained.
+ car.position.x=THREE.MathUtils.clamp(car.position.x,-82,82);car.position.z=THREE.MathUtils.clamp(car.position.z,-82,82);
+ wheels.forEach(w=>{w.rotation.x-=speed*dt*.12});speedEl.textContent=String(Math.round(speed*3.6)).padStart(3,'0');
+ }
+ const back=new THREE.Vector3(Math.sin(heading)*-10,5.2,Math.cos(heading)*-10);const desired=car.position.clone().add(back);camera.position.lerp(desired,1-Math.exp(-3.5*dt));const look=car.position.clone().add(new THREE.Vector3(0,1.2,Math.cos(heading)*5));camera.lookAt(look);renderer.render(scene,camera)}
+camera.position.set(0,6,60);camera.lookAt(0,0,48);animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){Object.keys(controls).forEach(k=>controls[k]=false)}});
+</script>
+</body></html>
